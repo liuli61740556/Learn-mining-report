@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>学习记录</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:white;--fg:#171717;--muted:#6b6b6b;--line:#e5e5e5;--blue:#187ac8;--a:#339cff;--b:#f3883b;--c:#eb77b1;--d:#5dc977;--e:#9b79ec}
+@media(prefers-color-scheme:dark){:root{--bg:#181818;--fg:#f2f2f2;--muted:#aaa;--line:#393939;--blue:#83c3ff;--a:#83c3ff;--b:#f59a56;--c:#f08fc0;--d:#74d58b;--e:#aa91ef}}
+*{box-sizing:border-box}body{margin:auto;max-width:1000px;padding:0 20px 50px;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px}nav{padding:12px 0;border-bottom:1px solid var(--line)}nav a{margin-left:auto}button,select,input,a{color:inherit;font:inherit;background:var(--bg);cursor:pointer;text-decoration:none;border:0;padding:5px 0}select,input{border:1px solid var(--line);padding:3px 8px;border-radius:5px;max-width:100%}button:hover,a:hover,button[aria-current=true]{color:var(--blue)}button[aria-current=true]{font-weight:600}small,p,a,footer{color:var(--muted);font-size:13px}h2{margin:24px 0 4px;font-size:21px}h3{font-size:16px;margin:24px 0 0}p{margin:3px 0 12px}.row{margin:10px 0}.row span{white-space:nowrap}.row i{display:inline-block;background:var(--color);width:11px;height:11px;margin-right:6px;border-radius:2px}button[aria-pressed=false]{opacity:.45;text-decoration:line-through}figure{position:relative;margin:8px 0 26px}svg{display:block;width:100%;overflow:visible;touch-action:pan-y}text{fill:var(--muted);font:11px sans-serif}aside{position:absolute;top:20px;border:1px solid var(--line);background:var(--bg);padding:10px 14px;border-radius:6px;pointer-events:none;font-size:12px;box-shadow:0 3px 14px #0001;max-width:80%}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:9px 2px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}footer{border-top:1px solid var(--line);margin-top:30px;padding-top:12px}details{margin:12px 0}summary{cursor:pointer;color:var(--blue)}#choices{max-height:170px;overflow:auto}#choices label{margin-right:14px;display:inline-block}
+</style>
+<nav id="top"></nav><nav id="tabs"></nav><main></main><footer></footer>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const $=s=>document.querySelector(s),data=JSON.parse($('#data').textContent),subjects=Object.keys(data.subjects),main=$('main')
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const sum=a=>a.reduce((s,n)=>s+n,0),unique=a=>[...new Set(a)],date=t=>new Date(t).toISOString().slice(0,10),day=86400000
+const color=i=>'var(--'+'abcde'[i]+')',fmt=n=>Number(n.toFixed(2)).toLocaleString('zh-CN')
+let page='概览',tab='',view='按载体',medium='',metric='挖词',pins=[],limit=5,plots=[]
+function buttons(el,labels,selected,callback){
+ for(const name of labels){let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-current',name===selected);b.onclick=()=>callback(name);el.append(b)}
+}
+function add(tag,html='',parent=main){let e=document.createElement(tag);e.innerHTML=html;parent.append(e);return e}
+function row(){let e=add('div');e.className='row';return e}
+function select(el,vals,current,fn,label){
+ let s=add('select','',el);s.setAttribute('aria-label',label)
+ vals.forEach(v=>s.add(new Option(v,v)));s.value=current;s.onchange=()=>fn(s.value)
+}
+function plot(el,series,labels,shown,unit,weekly){
+ const w=el.clientWidth,h=w<550?265:weekly?330:295,l=43,r=w-16,base=h-32
+ const x=i=>l+(r-l)*i/Math.max(1,series.length-1)
+ const values=series.map(p=>p.v.map((n,i)=>shown.has(i)?n:0))
+ let max=Math.max(...values.map(sum))||1,pow=10**Math.floor(Math.log10(max/5))
+ let step=[1,2,2.5,5,10].map(n=>n*pow).find(n=>n>=max/5)||pow*10
+ if(!weekly&&unit!=='小时')step=Math.max(1,Math.ceil(step))
+ let top=Math.ceil(max/step)*step,y=v=>base-(base-22)*v/top
+ let svg='<text x="0" y="10">'+unit+'</text>'
+ for(let i=0;i<=Math.round(top/step);i++){
+   let j=y(i*step);svg+='<path stroke="var(--line)" d="M'+l+' '+j+'H'+r+'"/><text x="'+(l-7)+'" y="'+(j+4)+'" text-anchor="end">'+fmt(i*step)+'</text>'
+ }
+ let ticks=Math.min(series.length,Math.max(2,Math.floor(w/90)))
+ for(let i=0;i<ticks;i++){
+   let k=Math.round((series.length-1)*i/(ticks-1))
+   svg+='<text x="'+x(k)+'" y="'+(base+20)+'" text-anchor="'+(i===ticks-1?'end':'middle')+'">'+series[k].d.slice(5)+'</text>'
+ }
+ let lows=series.map(()=>0)
+ const points=arr=>arr.map((n,i)=>x(i)+','+y(n))
+ labels.forEach((_,j)=>{
+   if(!shown.has(j))return
+   let highs=lows.map((v,i)=>v+values[i][j])
+   svg+='<polygon fill="'+color(j)+'" opacity=".78" points="'+points(highs).concat(points(lows).reverse()).join(' ')+'"/>'
+   lows=highs
+ })
+ svg+='<polyline fill="none" stroke="currentColor" stroke-width="1.8" points="'+points(lows).join(' ')+'"/><path class="cursor" stroke="currentColor" stroke-dasharray="3 3"/>'
+ el.innerHTML='<svg height="'+h+'" aria-label="'+esc(el.previousElementSibling.textContent)+'">'+svg+'</svg><aside hidden></aside>'
+ const note=el.lastChild,cursor=el.querySelector('.cursor')
+ el.onpointermove=e=>{
+   let i=Math.max(0,Math.min(series.length-1,Math.round((e.clientX-el.getBoundingClientRect().left-l)/(r-l)*(series.length-1))))
+   let p=series[i];cursor.setAttribute('d','M'+x(i)+' 15V'+base)
+   note.hidden=false;note.innerHTML='<b>'+p.d+(p.end?' 至 '+p.end:'')+'</b><br>'+labels.map((n,j)=>shown.has(j)?esc(n)+'　'+fmt(values[i][j])+' '+unit+'<br>':'').join('')+'合计　'+fmt(lows[i])+' '+unit
+   note.style.left=Math.max(0,x(i)+(x(i)>w/2?-note.offsetWidth-12:12))+'px'
+ }
+ el.onpointerleave=()=>{note.hidden=true;cursor.setAttribute('d','')}
+}
+function report(title,rows,kind,description,names=null,start=null){
+ const time=kind.endsWith('时间'),stock=kind==='待学存量',unit=time?'小时':kind.includes('卡')?'张':'条'
+ add('h2',esc(title))
+ if(!rows.length&&!start){add('p','暂无记录');return}
+ const labels=names||unique(rows.flatMap(a=>Object.keys(a[1]))),daily=new Map()
+ for(let [d,obj] of rows){
+  if(!daily.has(d))daily.set(d,labels.map(()=>0))
+  labels.forEach((n,i)=>daily.get(d)[i]+=obj[n]||0)
+ }
+ const from=start||[...daily.keys()].sort()[0],end=time?data.date:data.studyDay
+ let total=labels.map(()=>0),weeks=[],cum=[{d:date(Date.parse(from)-day),v:[...total]}]
+ for(let t=Date.parse(from),i=0;t<=Date.parse(end);t+=day,i++){
+  let d=date(t),v=daily.get(d)||labels.map(()=>0)
+  if(i%7===0)weeks.push({d,v:labels.map(()=>0),n:0})
+  let week=weeks.at(-1);week.n++;week.end=d
+  labels.forEach((_,j)=>{total[j]+=v[j];week.v[j]+=stock?total[j]:v[j]})
+  cum.push({d,v:total.map(n=>time?n/3600:n)})
+ }
+ if(!weeks.length)return
+ weeks.forEach(p=>p.v=p.v.map(n=>n/p.n/(time?60:1)))
+ if(weeks.length===1)weeks.push({...weeks[0],d:weeks[0].end})
+ add('p',from+' — '+end+'　·　'+description)
+ let numbers=row(),legend=row(),shown=new Set(labels.map((_,i)=>i))
+ const display=n=>time?Math.floor(n/3600)+' 小时 '+Math.floor(n%3600/60)+' 分':fmt(n)+' '+unit
+ add('strong',(stock?'当前待学 ':'合计 ')+display(sum(total)),numbers)
+ labels.forEach((n,i)=>{
+   let b=add('button','<i style="--color:'+color(i)+'"></i>'+esc(n)+'　'+display(total[i])+(sum(total)?' · '+(total[i]*100/sum(total)).toFixed(1)+'%':''),legend)
+   b.setAttribute('aria-pressed','true')
+   b.onclick=()=>{if(shown.has(i)){if(shown.size===1)return;shown.delete(i)}else shown.add(i);b.setAttribute('aria-pressed',shown.has(i));render()}
+ })
+ add('h3','每周日均'+kind);let upper=add('figure')
+ add('h3',stock?'每日末待学存量':'累计'+kind);let lower=add('figure')
+ function render(){plot(upper,weeks,labels,shown,time?'分钟':unit,true);plot(lower,cum,labels,shown,unit,false)}
+ plots.push(render);render()
+}
+function mining(timeline){
+ let all=data.mining[page]
+ if(!all.length){add('h2',page+'挖词');add('p','暂无自主挖词。预制词库只参与学习统计。');return}
+ if(timeline){
+   add('h2',page+'挖词时间线')
+   add('table','<tr><th>日期</th><th>载体</th><th>作品</th><th>挖词</th><th>新学</th></tr>'+[...all].reverse().map(a=>'<tr>'+a.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''));return
+ }
+ const controls=row(),types=unique(all.map(a=>a[1]))
+ buttons(controls,['按载体','按作品','全部作品'],view,v=>{view=v;pins=[];draw()})
+ if(!types.includes(medium))medium=types[0]
+ if(view==='按作品')select(controls,types,medium,v=>{medium=v;pins=[];draw()},'载体')
+ const opts=row()
+ buttons(opts,['挖词','新学','待学存量'],metric,v=>{metric=v;draw()})
+ let rows=all.filter(a=>view!=='按作品'||a[1]===medium),key=a=>a[view==='按载体'?1:2]
+ let groups=unique(rows.map(key)).map(n=>{let match=rows.filter(a=>key(a)===n);return [n,sum(match.map(a=>a[3])),sum(match.map(a=>a[4]))]}).sort((a,b)=>b[1]-a[1])
+ let order=unique([...pins,...groups.map(g=>g[0])])
+ if(order.length>1){
+  add('small','单列前',opts);select(opts,[1,2,3,4,5],limit,v=>{limit=+v;draw()},'数量')
+  let box=add('details','<summary>搜索与选择展示项</summary><input type="search" placeholder="搜索"><div id="choices"></div>')
+  for(let [n] of groups){let label=add('label','<input type="checkbox">'+esc(n),$('#choices')),check=label.firstChild;check.checked=pins.includes(n);check.onchange=()=>{pins=check.checked?unique([n,...pins]).slice(0,4):pins.filter(k=>k!==n)}}
+  box.querySelector('input').oninput=e=>box.querySelectorAll('label').forEach(l=>l.style.display=l.textContent.includes(e.target.value)?'inline-block':'none')
+  add('button','应用',box).onclick=()=>{limit=Math.max(limit,pins.length);draw()}
+ }
+ let labels=order.length>limit?[...order.slice(0,Math.min(4,limit)),'其余']:order
+ report((view==='按作品'?medium:view)+' · '+metric+'趋势',rows.map(a=>[a[0],{[labels.includes(key(a))?key(a):'其余']:metric==='挖词'?a[3]:metric==='新学'?a[4]:a[3]-a[4]}]),metric,metric==='待学存量'?'日末累计挖词减去累计已学':'仅统计自主挖词',labels)
+ add('h3','挖词分布')
+ add('table','<tr><th>来源</th><th>挖词</th><th>占比</th><th>已学</th><th>待学</th></tr>'+groups.map(([n,a,b])=>'<tr><td>'+esc(n)+'</td><td>'+a+'</td><td>'+(100*a/sum(groups.map(g=>g[1]))).toFixed(1)+'%</td><td>'+b+'</td><td>'+(a-b)+'</td></tr>').join(''))
+}
+function draw(){
+ main.replaceChildren();plots=[];$('#top').replaceChildren();$('#tabs').replaceChildren()
+ buttons($('#top'),['概览',...subjects],page,v=>{page=v;tab='';view='按载体';metric='挖词';pins=[];limit=5;draw()})
+ add('a','分析本地报告 ↗',$('#top')).href='./analyze.html'
+ if(page==='概览'){
+   $('#tabs').hidden=true
+   const rows=subjects.flatMap(s=>data.subjects[s]['学习时间'].map(([d,v])=>[d,{[s]:sum(Object.values(v))}]))
+   report('学习时间趋势',rows,'学习时间','上海自然日 · 语言学习与其他学科专注时长，计算机答题单列',subjects)
+   return
+ }
+ $('#tabs').hidden=false
+ const lang=page in data.mining,charts=data.subjects[page],options=lang?['学习时间','挖词分析','挖词时间线','新词学习']:Object.keys(charts)
+ if(!tab)tab=options[0]
+ buttons($('#tabs'),options,tab,v=>{tab=v;draw()})
+ if(tab.startsWith('挖词'))return mining(tab==='挖词时间线')
+ const kind=tab.includes('时间')?'时间':tab==='新词学习'?'新学笔记数':tab==='制卡'?'制卡数':tab
+ report(page+' · '+tab+'趋势',charts[tab],kind==='时间'? '时间':kind,tab==='学习时间'?lang?'复习、视频、阅读和音频沉浸':'仅计算已结束的专注记录':tab==='答题时间'?'Anki 作答用时，单独统计':tab==='制卡'?'按现存卡片创建日统计':'按首次有效作答日统计')
+}
+$('footer').textContent='更新于 '+data.date+'　·　仅展示汇总数据。点击图例可隐藏或恢复对应系列。'
+window.onresize=()=>plots.forEach(fn=>fn());draw()
+</script></html>

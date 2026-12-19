@@ -1,0 +1,8 @@
+学习报告.html
+分类规则.json
+公开范围.json
+dist/
+*.anki2*
+records.json
+bar.json
+__pycache__/

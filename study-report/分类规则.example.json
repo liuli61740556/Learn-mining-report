@@ -1,0 +1,10 @@
+{
+  "语言标签": {"英语":["语言::英语","lang::en"],"日语":["语言::日语","lang::ja"]},
+  "牌组": {
+    "English::Mining":["英语","自主挖词"],
+    "English::Vocabulary":["英语","预制词库"],
+    "Japanese::Mining":["日语","自主挖词"],
+    "Japanese::Vocabulary":["日语","预制词库"],
+    "Computer Science":["计算机","卡片"]
+  }
+}

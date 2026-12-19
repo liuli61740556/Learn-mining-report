@@ -1,0 +1,18 @@
+{
+  "id": "studyFocus",
+  "name": "专注记录",
+  "description": "左键打开专注记录，右键隐藏图标、切换计时显示或退出。",
+  "version": "1.1.0",
+  "author": "Maen",
+  "type": "widget",
+  "capabilities": [
+    "dankbar-widget"
+  ],
+  "component": "./FocusWidget.qml",
+  "icon": "timer",
+  "permissions": [
+    "process",
+    "settings_read",
+    "settings_write"
+  ]
+}

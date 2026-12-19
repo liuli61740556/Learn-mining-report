@@ -1,3 +1,5 @@
+> **个人学习报告扩展** · [中文说明与安装](study-report/README.md) · 多学科统计、作品挖词趋势、GTK 专注计时与 DMS 状态栏。下方保留原项目文档。
+
 # Japanese Mining Report
 
 Small script for visualizing where your Anki `Lapis` cards came from while mining Japanese.
