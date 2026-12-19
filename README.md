@@ -1,6 +1,28 @@
-> **个人学习报告扩展** · [中文说明与安装](study-report/README.md) · 多学科统计、作品挖词趋势、GTK 专注计时与 DMS 状态栏。下方保留原项目文档。
+# Learn Mining Report
 
-# Japanese Mining Report
+用 Anki 和专注记录追踪语言与计算机学习。按天汇总学习时间，查看每周日均和累计趋势，也可以按载体和作品分析挖词来源。
+
+[查看学习趋势](https://maen-study-log.dancinglamb65.chatgpt.site/) · [分析本地报告](https://maen-study-log.dancinglamb65.chatgpt.site/analyze.html) · [安装与使用](study-report/README.md)
+
+## 这个版本能看什么
+
+- **英语与日语**　汇总 Anki 复习、有字幕视频、无字幕视频、阅读和音频沉浸。预制词库参与新学统计，挖词只计算自己采集的笔记。
+- **挖词来源**　通过 `动漫::作品名` 等层级标签，查看不同载体、同类作品或全部作品的挖词、新学和待学趋势。
+- **计算机学习**　按专注记录统计实际学习时间，单独展示 Anki 制卡量、答题时长和知识点分布。
+- **Linux 桌面**　可选用 GTK 专注计时器和 DankMaterialShell 状态栏插件，支持暂停、补录和修正记录。
+
+## 如何开始
+
+进入 [study-report](study-report/)，按[中文说明](study-report/README.md)配置本机 Anki 数据库和牌组规则，生成 `学习报告.html`。可以直接离线打开，也可以在[本地报告分析页](https://maen-study-log.dancinglamb65.chatgpt.site/analyze.html)选择这份文件。文件由浏览器在本机读取。
+
+公开站点展示按日汇总的快照。完整报告可能包含笔记 ID、标签和专注备注，请留在本机。
+
+## 项目来源
+
+本仓库 Fork 自 Jarrett Ye 的 [Japanese Mining Report](https://github.com/L-M-Sherlock/japanese-mining-report)。本地报告沿用原项目的趋势图与统计脚本。本次扩展集中在 [study-report](study-report/) 目录。
+
+<details>
+<summary>展开原项目英文文档 · Japanese Mining Report</summary>
 
 Small script for visualizing where your Anki `Lapis` cards came from while mining Japanese.
 
@@ -178,3 +200,5 @@ The report HTML contains your source names and mining statistics. If the reposit
 - [output/lapis_mining_timeline_report.html](output/lapis_mining_timeline_report.html): latest generated mining timeline report
 
 Generated files under `output/` and the local `.venv/` are ignored by git.
+
+</details>
